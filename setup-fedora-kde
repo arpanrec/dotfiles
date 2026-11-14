@@ -66,6 +66,8 @@ dnf -y install ninja-build cmake gcc make gettext curl glibc-gconv-extra bash-co
 # llvm-devel provides llvm-config.
 dnf -y install gcc-c++ clang llvm llvm-devel lld meson autoconf automake libtool perl pkgconf-pkg-config
 
+dnf group install -y development-tools
+
 dnf -y install openssl ripgrep fd-find fzf
 
 dnf -y install vim python3-devel python3-pyyaml kvantum ffmpegthumbnailer ffmpegthumbs
@@ -80,9 +82,6 @@ dnf swap ffmpeg-free ffmpeg --allowerasing -y # nvenc doesn't work
 
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
-dnf install snapd -y
-
-systemctl enable snapd.socket
 systemctl enable nordvpnd.socket nordvpnd.service
 
 echo "--------------------------------------"

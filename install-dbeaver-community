@@ -46,7 +46,8 @@ CURRENT_CHECKSUM="$(sha256sum "${TMP_DOWNLOAD_DIRECTORY}/dbeaver-ce-${DBEAVER_CO
     awk '{print $1}')"
 
 if [[ "${CURRENT_CHECKSUM}" != "${EXPECTED_CHECKSUM}" ]]; then
-    echo "Checksum verification failed."
+    echo "Checksum mismatch, removing ${TMP_DOWNLOAD_DIRECTORY}/dbeaver-ce-${DBEAVER_COMMUNITY_LATEST_VERSION}-linux-$(uname -m).tar.gz"
+    rm -f "${TMP_DOWNLOAD_DIRECTORY}/dbeaver-ce-${DBEAVER_COMMUNITY_LATEST_VERSION}-linux-$(uname -m).tar.gz"
     exit 1
 else
     echo "Checksum OK ✔"

@@ -70,7 +70,8 @@ EXPECTED_SHA256="$(awk '{print $1}' "${CHECKSUM_FILE}")"
 CURRENT_SHA256="$(sha256sum "${ARCHIVE}" | awk '{print $1}')"
 
 if [[ -z "${EXPECTED_SHA256}" ]]; then
-    echo "Failed to read expected checksum"
+    echo "Failed to read expected checksum, removing ${CHECKSUM_FILE}"
+    rm -f "${CHECKSUM_FILE}"
     exit 1
 fi
 
@@ -78,6 +79,8 @@ if [[ "${EXPECTED_SHA256}" != "${CURRENT_SHA256}" ]]; then
     echo "Checksum verification failed!"
     echo "Expected: ${EXPECTED_SHA256}"
     echo "Actual:   ${CURRENT_SHA256}"
+    echo "Removing ${ARCHIVE} and ${CHECKSUM_FILE}"
+    rm -f "${ARCHIVE}" "${CHECKSUM_FILE}"
     exit 1
 fi
 

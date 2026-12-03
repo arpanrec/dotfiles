@@ -80,10 +80,16 @@ dnf install -y flatpak htop fastfetch nordvpn-gui
 
 dnf swap ffmpeg-free ffmpeg --allowerasing -y # nvenc doesn't work
 
+dnf install -y postgresql
+
+dnf -y copr enable alternateved/keyd
+dnf -y install keyd
+
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 systemctl enable nordvpnd.socket nordvpnd.service
-
+systemctl enable keyd
+mkdir -p /etc/keyd
 echo "--------------------------------------"
 echo "-------------Set Host Name------------"
 echo "--------------------------------------"

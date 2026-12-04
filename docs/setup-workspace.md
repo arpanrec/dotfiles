@@ -2,7 +2,7 @@
 
 Provisions a developer toolchain with Ansible using the [Ansible server_workspace playbook](https://github.com/arpanrec/ansible-collection-nebula/blob/main/playbooks/server_workspace.md). Run this script as a non-root user on Linux. It needs `curl`, `jq`, `tar`, `sha256sum`, `flock` and `mktemp`.
 
-When called without arguments, the script asks which tools to install (Node.js, Go, Oracle JDK, Terraform, Vault, Pulumi, Bitwarden SDK, Hadolint, Gitleaks, uv, Rclone, Bun), then asks for confirmation before it runs the playbook. The prompts need a terminal. In unattended runs, pass arguments; the script hands them straight to `ansible-playbook`.
+When called without arguments, the script asks which tools to install (Node.js, Go, Oracle JDK, Terraform, Vault, Pulumi, Bitwarden SDK, Hadolint, Gitleaks, uv, Rclone, Bun, Betterleaks, pnpm, shfmt, Turso), then asks for confirmation before it runs the playbook. The prompts need a terminal. In unattended runs, pass arguments; the script hands them straight to `ansible-playbook`.
 
 Only one run can happen at a time. A run holds a `flock` on `${NEBULA_TMP_DIR}/setup-workspace.lock`, and the kernel releases it when the script exits, even after a crash.
 
@@ -17,7 +17,7 @@ The script installs uv into `UV_INSTALL_DIR` and verifies the release tarball ag
 | `UV_VERSION`                  | `0.13.6`                                       | uv release used to run Ansible                            |
 | `UV_TARBALL`                  | `${NEBULA_TMP_DIR}/uv-<arch>-<ver>.tar.gz`     | Cached uv release tarball, verified by SHA-256 before use |
 | `UV_INSTALL_DIR`              | `${NEBULA_TMP_DIR}/uv`                         | Directory the `uv` and `uvx` binaries are installed to    |
-| `NEBULA_VERSION`              | `1.25.1`                                       | Version of the nebula collection and playbook             |
+| `NEBULA_VERSION`              | `1.25.2`                                       | Version of the nebula collection and playbook             |
 | `NEBULA_PYTHON_VERSION`       | `3.14.8`                                       | Python version uv uses to run Ansible                     |
 | `NEBULA_EXTRA_VARS_JSON_FILE` | `${NEBULA_TMP_DIR}/extra_vars.json`            | Extra vars for the playbook, as a JSON object             |
 | `NEBULA_REQUIREMENTS_FILE`    | `${NEBULA_TMP_DIR}/requirements-<version>.yml` | Cached Ansible Galaxy requirements of the collection      |

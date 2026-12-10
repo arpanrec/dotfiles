@@ -34,3 +34,5 @@
 	signingkey = 57843A13BAA67E5EA0E233EC1A2249D8FE12E5D3
 [http]
 	sslVerify = true
+[tag]
+	gpgSign = true

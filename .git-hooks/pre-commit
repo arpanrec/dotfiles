@@ -2,4 +2,5 @@
 
 set -euo pipefail
 
-betterleaks git --staged .
+git diff --cached --no-color --no-ext-diff --no-textconv --unified=0 \
+    | betterleaks stdin --git-diff --redact --config .betterleaks.toml

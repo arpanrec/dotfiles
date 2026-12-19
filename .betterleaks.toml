@@ -1,0 +1,21 @@
+# Secret scanning rules for betterleaks, run by .git-hooks/pre-commit.
+title = "betterleaks config"
+
+# Generated files, caches and virtualenvs
+prefilter = '''
+matchesAny(attributes["path"], [
+    `(^|/)\.venv/`,
+    `(^|/)node_modules/`,
+    `(^|/)__pycache__/`,
+    `(^|/)\.ruff_cache/`,
+    `(^|/)\.mypy_cache/`,
+])
+'''
+
+# Placeholder values in example config files
+filter = '''
+containsAny(lower(finding.secret), ["change-me"])
+'''
+
+[extend]
+useDefault = true

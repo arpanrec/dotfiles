@@ -16,19 +16,35 @@ esac
 TMP_DOWNLOAD_DIRECTORY="${HOME}/.cache/dotfiles-tmp-download-dir"
 REPO="bitwarden/clients"
 
+# Desktop releases ship two AppImage builds: "bit-" (the standard Bitwarden
+# build) and "oss-" (the open-source-only build).
+BITWARDEN_DESKTOP_VARIANT="${BITWARDEN_DESKTOP_VARIANT:-bit}"
+
+case "${BITWARDEN_DESKTOP_VARIANT}" in
+bit | oss) ;;
+*)
+    echo "Unsupported BITWARDEN_DESKTOP_VARIANT: ${BITWARDEN_DESKTOP_VARIANT} (use bit or oss)"
+    exit 1
+    ;;
+esac
+
+# jq filter that picks this variant's AppImage asset from a release, matching
+# names like "bit-Bitwarden-2026.11.2-x86_64.AppImage".
+ASSET_FILTER='.assets[] | select(.name | startswith($variant + "-Bitwarden-") and endswith("-" + $arch + ".AppImage"))'
+
 if [[ -z "${BITWARDEN_DESKTOP_LATEST_VERSION:-}" ]]; then
     # bitwarden/clients is a monorepo (cli, browser, desktop, ...), so the
     # "latest" release endpoint may not be a desktop release. Search the most
     # recent 100 releases for the newest stable desktop-v* release that ships
-    # an AppImage (prereleases and drafts are skipped).
+    # an AppImage for the chosen variant (prereleases and drafts are skipped).
     LATEST_DESKTOP_TAG="$(
         curl -sSLf --connect-timeout 10 --max-time 60 \
             "https://api.github.com/repos/${REPO}/releases?per_page=100&page=1" |
-            jq -r --arg arch "${DOWNLOAD_ARCH_KEY}" '
+            jq -r --arg arch "${DOWNLOAD_ARCH_KEY}" --arg variant "${BITWARDEN_DESKTOP_VARIANT}" "
                 [.[]
-                    | select((.prerelease | not) and (.draft | not) and (.tag_name | startswith("desktop-v")))
-                    | select(any(.assets[]; .name | endswith("-" + $arch + ".AppImage")))
-                    | .tag_name] | first // empty'
+                    | select((.prerelease | not) and (.draft | not) and (.tag_name | startswith(\"desktop-v\")))
+                    | select(any(${ASSET_FILTER}; true))
+                    | .tag_name] | first // empty"
     )"
 
     if [[ -z "${LATEST_DESKTOP_TAG}" ]]; then
@@ -40,10 +56,24 @@ if [[ -z "${BITWARDEN_DESKTOP_LATEST_VERSION:-}" ]]; then
     BITWARDEN_DESKTOP_LATEST_VERSION="${LATEST_DESKTOP_TAG#desktop-v}"
 fi
 
-APPIMAGE_FILE_NAME="Bitwarden-${BITWARDEN_DESKTOP_LATEST_VERSION}-${DOWNLOAD_ARCH_KEY}.AppImage"
 INSTALL_DIRECTORY="${HOME}/.local/share/bitwarden-desktop"
 APPLICATION_DIRECTORY="${HOME}/.local/share/applications"
-DOWNLOAD_URI="https://github.com/${REPO}/releases/download/desktop-v${BITWARDEN_DESKTOP_LATEST_VERSION}/${APPIMAGE_FILE_NAME}"
+
+# Take the asset name, download URL and checksum from the release itself so
+# the script never guesses a file name that the release does not contain.
+ASSET_INFO="$(
+    curl -sSfL --connect-timeout 10 --max-time 60 \
+        "https://api.github.com/repos/${REPO}/releases/tags/desktop-v${BITWARDEN_DESKTOP_LATEST_VERSION}" |
+        jq -r --arg arch "${DOWNLOAD_ARCH_KEY}" --arg variant "${BITWARDEN_DESKTOP_VARIANT}" \
+            "[${ASSET_FILTER} | [.name, .browser_download_url, (.digest // \"\")] | @tsv] | first // empty"
+)"
+
+if [[ -z "${ASSET_INFO}" ]]; then
+    echo "No ${BITWARDEN_DESKTOP_VARIANT}- ${DOWNLOAD_ARCH_KEY} AppImage found in release desktop-v${BITWARDEN_DESKTOP_LATEST_VERSION}."
+    exit 1
+fi
+
+IFS=$'\t' read -r APPIMAGE_FILE_NAME DOWNLOAD_URI EXPECTED_DIGEST <<<"${ASSET_INFO}"
 
 mkdir -p "${INSTALL_DIRECTORY}" "${APPLICATION_DIRECTORY}" "${TMP_DOWNLOAD_DIRECTORY}"
 
@@ -54,13 +84,9 @@ else
     echo "AppImage File already exists"
 fi
 
-EXPECTED_CHECKSUM="$(curl -sSfL --connect-timeout 10 --max-time 60 \
-    "https://api.github.com/repos/${REPO}/releases/tags/desktop-v${BITWARDEN_DESKTOP_LATEST_VERSION}" |
-    jq -r --arg name "${APPIMAGE_FILE_NAME}" \
-        '.assets[] | select(.name == $name) | .digest' |
-    sed 's/^sha256://')"
+EXPECTED_CHECKSUM="${EXPECTED_DIGEST#sha256:}"
 
-if [[ -z "${EXPECTED_CHECKSUM}" || "${EXPECTED_CHECKSUM}" == "null" ]]; then
+if [[ -z "${EXPECTED_CHECKSUM}" ]]; then
     echo "Failed to get checksum from GitHub release."
     exit 1
 fi

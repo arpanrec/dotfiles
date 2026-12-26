@@ -96,6 +96,35 @@ systemctl enable nordvpnd.socket nordvpnd.service
 systemctl enable keyd
 mkdir -p /etc/keyd
 echo "--------------------------------------"
+echo "           Create Swap File           "
+echo "--------------------------------------"
+
+# The swap file is used alongside Fedora's zram swap, which keeps the higher priority.
+SWAP_FILE_SIZE="${SWAP_FILE_SIZE:-32G}"
+SWAP_DIR=/var/swap
+SWAP_FILE="${SWAP_DIR}/swapfile"
+
+if [ "$(stat -f -c %T /var)" = "btrfs" ]; then
+    # semanage
+    dnf install -y policycoreutils-python-utils
+
+    # A separate subvolume keeps the swap file out of snapshots of the root subvolume.
+    [ -e "${SWAP_DIR}" ] || btrfs subvolume create "${SWAP_DIR}"
+    [ -e "${SWAP_FILE}" ] || btrfs filesystem mkswapfile --size "${SWAP_FILE_SIZE}" "${SWAP_FILE}"
+
+    semanage fcontext -a -t swapfile_t "${SWAP_DIR}(/.*)?" ||
+        semanage fcontext -m -t swapfile_t "${SWAP_DIR}(/.*)?"
+    restorecon -RF "${SWAP_DIR}"
+
+    grep -qxF "${SWAP_FILE}" < <(swapon --show=NAME --noheadings) || swapon "${SWAP_FILE}"
+    grep -qE "^${SWAP_FILE}[[:space:]]" /etc/fstab ||
+        echo "${SWAP_FILE} none swap defaults 0 0" >>/etc/fstab
+    systemctl daemon-reload
+else
+    echo "/var is not on btrfs, skipping the swap file"
+fi
+
+echo "--------------------------------------"
 echo "-------------Set Host Name------------"
 echo "--------------------------------------"
 

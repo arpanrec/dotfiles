@@ -12,20 +12,21 @@ The script sets the hostname, generates a random root password, creates an admin
 | ----------------------- | ---------- | ------------------------------ |
 | `SYSTEM_ADMIN_USER`     | `admin1`   | Username for the admin account |
 | `SYSTEM_ADMIN_PASSWORD` | `password` | Password for the admin account |
+| `SWAP_FILE_SIZE`        | `32G`      | Size of the swap file          |
 
 ## What It Installs
 
-| Category          | Packages                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| Repositories      | RPM Fusion (free + nonfree), NordVPN, Docker CE, Brave Browser, Google Chrome                                   |
-| Shell / core      | `curl`, `git`, `wget`, `tar`, `zip`, `unzip`, `zsh`, `bash-completion`, `fuse`, `fuse-libs`                     |
-| Docker            | `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`                  |
+| Category          | Packages                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Repositories      | RPM Fusion (free + nonfree), NordVPN, Docker CE, Brave Browser, Google Chrome                                                              |
+| Shell / core      | `curl`, `git`, `wget`, `tar`, `zip`, `unzip`, `zsh`, `bash-completion`, `fuse`, `fuse-libs`                                                |
+| Docker            | `docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`                                             |
 | Dev tools         | `ninja-build`, `cmake`, `gcc`, `make`, `gettext`, `shfmt`, `python3-devel`, `python3-pyyaml`, `lua`, `luarocks`, `development-tools` group |
-| Browsers          | `google-chrome-stable`, `brave-browser`                                                                         |
-| Multimedia        | `vlc`, `haruna`, `ffmpeg` (replaces `ffmpeg-free`), `ffmpegthumbnailer`, `ffmpegthumbs`                         |
-| Desktop           | `kvantum`, `gtk-murrine-engine`, `gtk2-engines`, `dolphin-plugins`, `kate`, `qbittorrent`                       |
-| System            | `htop`, `fastfetch`, `nordvpn-gui`, `flatpak`, `restic`, `rsync`, `vim`                                |
-| NVIDIA (if found) | `cuda-drivers`, `nvtop`, `nvidia-container-toolkit`                                                             |
+| Browsers          | `google-chrome-stable`, `brave-browser`                                                                                                    |
+| Multimedia        | `vlc`, `haruna`, `ffmpeg` (replaces `ffmpeg-free`), `ffmpegthumbnailer`, `ffmpegthumbs`                                                    |
+| Desktop           | `kvantum`, `gtk-murrine-engine`, `gtk2-engines`, `dolphin-plugins`, `kate`, `qbittorrent`                                                  |
+| System            | `htop`, `fastfetch`, `nordvpn-gui`, `flatpak`, `restic`, `rsync`, `vim`                                                                    |
+| NVIDIA (if found) | `cuda-drivers`, `nvtop`, `nvidia-container-toolkit`                                                                                        |
 
 ## What It Configures
 
@@ -33,6 +34,7 @@ The script sets the hostname, generates a random root password, creates an admin
 - **Root password:** Randomised via `openssl rand`
 - **Admin user:** Created with `sudo` group membership; removed from `wheel` if present
 - **Sudoers:** `wheel` gets passwordless sudo, `sudo` group gets password-required sudo
+- **Swap file:** On Btrfs, creates `/var/swap/swapfile` in its own subvolume, labels it `swapfile_t` for SELinux, enables it, and adds it to `/etc/fstab`. zram stays enabled with higher priority. An existing swap file is not resized
 - **Docker:** `docker.service` and `docker.socket` enabled
 - **NordVPN:** `nordvpnd.socket` and `nordvpnd.service` enabled
 - **Flatpak:** Flathub remote added

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 export TARGET_HOSTNAME="${1:-$(hostname -s)}"
-export TARGET_DOMAINNAME=blr-home.easyiac.com
+export TARGET_DOMAINNAME=easyiac.com
 case "${TARGET_HOSTNAME}" in
 s1-dev | s1-dev-* | s2-dev | s2-dev-*)
     echo "Valid hostname: ${TARGET_HOSTNAME}"

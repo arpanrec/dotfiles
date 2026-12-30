@@ -6,11 +6,11 @@ Pulls SSH private keys interactively from a Bitwarden vault and writes them to `
 
 ## Configured Keys
 
-| Bitwarden Item                   | Target File              |
-| -------------------------------- | ------------------------ |
-| `GitHub - arpanrec`              | `~/.ssh/github.com`      |
-| `OPENSSH ID_ECDSA`               | `~/.ssh/id_ecdsa`        |
-| `GitLab - arpanrec`              | `~/.ssh/gitlab.com`      |
-| `Linode - arpanrecme`            | `~/.ssh/linode_ssh_key`  |
-| `Router - BLR Flat - r1-tpla9v6` | `~/.ssh/r1-tpla9v6.key`  |
-| `SCM - blr-home`                 | `~/.ssh/id_scm_blr_home` |
+| Bitwarden Item        | Target File             |
+| --------------------- | ----------------------- |
+| `GitHub - arpanrec`   | `~/.ssh/github.com`     |
+| `OPENSSH ID_ECDSA`    | `~/.ssh/id_ecdsa`       |
+| `GitLab - arpanrec`   | `~/.ssh/gitlab.com`     |
+| `Linode - arpanrecme` | `~/.ssh/linode_ssh_key` |
+| `Router - r1-tpla9v6` | `~/.ssh/r1-tpla9v6.key` |
+| `Gitea - arpanrec`    | `~/.ssh/id_gitea`       |

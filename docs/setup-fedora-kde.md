@@ -30,7 +30,7 @@ The script sets the hostname, generates a random root password, creates an admin
 
 ## What It Configures
 
-- **Hostname:** Set from the first argument or current hostname; written to `/etc/hostname` and `/etc/hosts` with domain `blr-home.easyiac.com`
+- **Hostname:** Set from the first argument or current hostname; written to `/etc/hostname` and `/etc/hosts` with domain `easyiac.com`
 - **Root password:** Randomised via `openssl rand`
 - **Admin user:** Created with `sudo` group membership; removed from `wheel` if present
 - **Sudoers:** `wheel` gets passwordless sudo, `sudo` group gets password-required sudo
